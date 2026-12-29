@@ -60,4 +60,10 @@ with sync_playwright() as p:
     g.set_input_files('#file',O+'p.json'); g.wait_for_timeout(200); assert K()==[5,4,3,1] and g.evaluate('s.plads&&s.punkter[0].stor')
     assert g.evaluate("tjek({v:1,skala:6,ikon:'__proto__',punkter:[{k:9},{k:2.5},{k:'3'},{k:4,i:'<b>'}]}).punkter.map(q=>q.k)")==[None,None,None,4]
     m=b.new_page(viewport={'width':375,'height':800}); m.goto(APP); m.click('#eks'); m.screenshot(path=O+'mobilapp.png',full_page=True); assert m.evaluate('document.documentElement.scrollWidth')<=375
+    # en gammel fane i browseren må ikke skrive oven i en nyere
+    q=b.new_context(); a1=q.new_page(); a1.goto(APP); a1.fill('[data-s=title]','Gammel'); a1.wait_for_timeout(700); a2=q.new_page(); a2.goto(APP); a1.fill('[data-s=title]','Nyeste'); a1.wait_for_timeout(700); a2.close(run_before_unload=True); a1.wait_for_timeout(300); assert a1.evaluate("Object.values(localStorage).some(v=>v.includes('Nyeste'))"); q.close()
+    # intet bliver skåret af lige omkring skiftet til den smalle udgave
+    q=b.new_page(); q.goto(APP); q.click('#eks'); K=q.evaluate("(()=>{$('format').value='0';prepare();return $('code').value})()"); q.set_content('<body style="margin:0">'+K)
+    for w in (598,599,600): q.set_viewport_size({'width':w,'height':900}); q.wait_for_timeout(200); d=q.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight]'); assert d[0]-d[1]<=2,(w,d)
+    q.close()
     assert not err,err; b.close(); print('Alle test bestået. Filer:',O)

@@ -65,7 +65,7 @@ Sød og lidt tynd."></textarea><footer><button id="indluk">Luk</button><button i
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.5',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
+const VERSION='1.6',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -251,7 +251,7 @@ function show(){$('paper').innerHTML=tegnAlt(form(),true).t;let f=fyldt(),n=f.le
 document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));document.querySelectorAll('[data-skala]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.skala===s.skala));$('fbredde').hidden=v;$('fraekke').hidden=!v;$('fmaerkat').hidden=!s.punkter.some(q=>q.stor);
 for(let b of[$('export'),$('mobilvis'),...document.querySelectorAll('[data-gem]')])b.disabled=!n&&b.dataset.gem!=='json'}
 let hist=[],pos=-1,zt=0;const LAGER='anmelder-vaerksted';
-function commit(){clearTimeout(zt);let j=JSON.stringify(s);try{localStorage.setItem(LAGER,j)}catch{}if(j!==hist[pos]){hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
+function commit(){clearTimeout(zt);let j=JSON.stringify(s);/* Gemmer kun ændringer, så en gammel fane i browseren ikke skriver oven i en nyere */if(j!==hist[pos]){try{localStorage.setItem(LAGER,j)}catch{}hist=hist.slice(Math.max(0,pos-198),pos+1);hist.push(j);pos=hist.length-1}knapper()}
 const knapper=()=>{$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1},commitSnart=()=>{clearTimeout(zt);zt=setTimeout(commit,450)};
 function sync(){document.querySelectorAll('[data-s]').forEach(e=>e[e.type==='checkbox'?'checked':'value']=s[e.dataset.s]);liste();show()}
 function færdig(){liste();show();commit()}
@@ -270,7 +270,7 @@ const side=(g,m='')=>'<!doctype html><html lang="da"><meta charset="utf-8"><meta
 /* Iframe uden scripts, der skifter til den smalle udgave under 600 pixel. Højden styres af padding i procent af bredden:
    clamp() er 0 på brede sider og lægger forskellen op til den smalle udgaves højde til på smalle. Kræver hverken <style> eller scripts hos værten */
 const iframe=(flex=true)=>{let P=fo=>{let g=tegnAlt(fo);return g.h/g.w*100},fo=form(),b=P(fo),sm=P('smal'),d=(sm-b).toFixed(2),skift=flex&&fo!=='smal',ti=esc(s.title||'Anmeldelse');
-return'<div style="width:100%'+(fo==='smal'?';max-width:448px':'')+'"><div style="position:relative;width:100%;height:0;padding-top:'+(skift?'calc('+b.toFixed(2)+'% + clamp('+(d<0?d+'%,(100% - 599px)*9999,0px':'0px,(599px - 100%)*9999,'+d+'%')+'))':b.toFixed(2)+'%')+'"><iframe title="'+ti+'" sandbox="" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" srcdoc="'+esc(side(skift?skærm():tegnAlt().t))+'"></iframe></div></div>'};
+return'<div style="width:100%'+(fo==='smal'?';max-width:448px':'')+'"><div style="position:relative;width:100%;height:0;padding-top:'+(skift?'calc('+b.toFixed(2)+'% + clamp('+(d<0?d+'%,(100% - 599.5px)*9999,0px':'0px,(599.5px - 100%)*9999,'+d+'%')+'))':b.toFixed(2)+'%')+'"><iframe title="'+ti+'" sandbox="" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" srcdoc="'+esc(side(skift?skærm():tegnAlt().t))+'"></iframe></div></div>'};
 function prepare(){let i=+$('format').value,smal=form()==='smal',skifter=smal?'':s.retning==='vandret'?' På telefoner stiller den dem selv over hinanden, så teksten kan læses.':' På telefoner skifter den selv til den smalle udgave.';
 $('code').value=[()=>iframe(),skærm,()=>tegnAlt().t,()=>iframe(false)][i]();
 $('info').textContent=['Uden scripts. Kræver tilladelse til iframe og srcdoc.'+skifter,'Uden script. Indsæt i et HTML-felt, der tillader SVG.'+skifter,'Uden script og <style>. Kræver, at CMS\'et tillader SVG.'+(smal?'':' Skaleres ned på telefoner, så teksten bliver lille.'),'Reserve, hvis standardkoden ikke vises rigtigt.'+(smal?'':' Skaleres ned på telefoner, så teksten bliver lille.')][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
@@ -332,5 +332,5 @@ let r=d?.format==='anmeldelse-projekt'?tjek(d.data):null;if(!r)return besked('Fi
 /* ---------- Start. Det seneste arbejde ligger i browseren ---------- */
 $('version').textContent='Udviklet af RH - version '+VERSION;
 try{s=tjek(JSON.parse(localStorage.getItem(LAGER)))||s}catch{}
-sync();commit();
+sync();hist=[JSON.stringify(s)];pos=0;knapper();
 </script>
