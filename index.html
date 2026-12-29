@@ -65,7 +65,7 @@ Sød og lidt tynd."></textarea><footer><button id="indluk">Luk</button><button i
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.3',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
+const VERSION='1.4',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -87,6 +87,7 @@ prik:['Prik',c(12,12,9.4)]},
 kok:['Kokkehue',f('M6.5 14C4 13.6 2.6 12 2.6 9.9C2.6 7.4 4.6 5.6 7 5.7C7.8 3.9 9.7 2.8 12 2.8C14.3 2.8 16.2 3.9 17 5.7C19.4 5.6 21.4 7.4 21.4 9.9C21.4 12 20 13.6 17.5 14V21H6.5Z')+hl('M5.8 17.4H18.2')],
 burger:['Burger',f('M3 9.8C3 5.6 7 3.4 12 3.4C17 3.4 21 5.6 21 9.8Z')+l('M2.8 13H21.2',2.4)+f('M3.4 16.2H20.6C20.6 19 19 20.6 17 20.6H7C5 20.6 3.4 19 3.4 16.2Z')+hc(8.4,7,.8)+hc(12.2,5.9,.8)+hc(15.8,7.3,.8)],
 pizza:['Pizza',f('M2.8 6.2C8.5 3 15.5 3 21.2 6.2L12 21.6Z')+hl('M4.2 9C9 6.6 15 6.6 19.8 9')+hc(9.4,11.6,1.4)+hc(14.2,12,1.4)+hc(11.8,16,1.2)],
+kebab:['Kebab',l('M12 1.6V22',2)+f('M6.6 4.4H17.4C19.4 4.4 20.2 6 19.6 8L16.6 17C16.2 18.2 15.4 18.8 14.2 18.8H9.8C8.6 18.8 7.8 18.2 7.4 17L4.4 8C3.8 6 4.6 4.4 6.6 4.4Z')+hl('M9.6 7.6C12 8.8 15 8.6 19.9 7.4M4.6 11C8 12.4 11 12.4 13.8 11.4M10.4 15.2C12.6 16 15 15.8 17.8 14.8',1.2)+l('M7 21.9H17',2)],
 polse:['Hotdog',f('M5.6 9H18.4C20.4 9 21.8 11 21 13.4C20 16.6 17 18.4 12 18.4C7 18.4 4 16.6 3 13.4C2.2 11 3.6 9 5.6 9Z')+hl('M2 11.8H22',1.3)+b(1.6,6.2,20.8,4.6,2.3)+hl('M5 8.6C6.2 7 7.2 7 8.4 8.6C9.6 10 10.6 10 11.8 8.6C13 7 14 7 15.2 8.6C16.4 10 17.4 10 18.8 8.6',1.1)],
 fisk:['Fisk',f('M2.4 12C5.5 6.6 12 5.6 16.6 10.6L21.6 6.8V17.2L16.6 13.4C12 18.4 5.5 17.4 2.4 12Z')+hc(6.8,11.2,1.1)+hl('M10.4 8.6C11.8 10.8 11.8 13.2 10.4 15.4',1.2)],
 broed:['Brød',f('M5.6 20.4V12.4C3.2 11.4 2.6 8.2 4.4 6.2C5.8 4.6 8 4.2 12 4.2C16 4.2 18.2 4.6 19.6 6.2C21.4 8.2 20.8 11.4 18.4 12.4V20.4Z')+hl('M8.6 9L10.4 12M12.4 9L14.2 12',1.4)],

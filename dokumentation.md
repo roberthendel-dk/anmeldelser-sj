@@ -24,7 +24,7 @@ Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny anm
 - Skifter du skala, bliver tallene stående. De regnes ikke om, så 4 af 5 bliver til 4 af 6. En karakter, der er højere end skalaen, bliver fjernet, og appen siger det.
 
 ## Symboler
-Der er 56 symboler i seks grupper: til alt, mad, drikke, jul, kultur og fritid samt steder, ting og service. Det valgte symbol gælder hele grafikken. Klik på symbolet ud for et navn for at give netop den et andet. Så kan man fx bedømme mad, betjening og pris hver for sig i samme anmeldelse.
+Der er 57 symboler i seks grupper: til alt, mad, drikke, jul, kultur og fritid samt steder, ting og service. Det valgte symbol gælder hele grafikken. Klik på symbolet ud for et navn for at give netop den et andet. Så kan man fx bedømme mad, betjening og pris hver for sig i samme anmeldelse.
 
 ## Sammenligning
 - **Bedste øverst** sorterer listen i panelet efter karakter én gang.
