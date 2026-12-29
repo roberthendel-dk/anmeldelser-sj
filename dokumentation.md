@@ -29,7 +29,7 @@ Der er 56 symboler i seks grupper: til alt, mad, drikke, jul, kultur og fritid s
 ## Sammenligning
 - **Bedste øverst** sorterer listen i panelet efter karakter én gang.
 - **Vis placering** sætter 1, 2, 3 på og stiller dem i den rækkefølge i grafikken, også når du ændrer en karakter. Lige karakterer deler placering: 1, 2, 2, 4. Dem uden karakter står sidst. Listen i panelet flytter sig ikke, og slår du placering fra, får grafikken sin egen rækkefølge igen.
-- **Fremhæv** giver større symboler og et mærkat, fx "Bedst i test". Teksten kan ændres. Side om side er symbolerne lige store.
+- **Fremhæv** giver større symboler og et mærkat, fx "Bedst i test". Teksten kan ændres. Kun én kan være fremhævet. Vælger du en anden, flytter mærkatet. Side om side er symbolerne lige store.
 - **Side om side** har op til fire på en række, medmindre du selv vælger antallet.
 
 ## Indsæt fra tekst

@@ -44,7 +44,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <div class="fl"><label><input data-s="halve" type="checkbox"> Halve karakterer</label>
 <label><input data-s="tal" type="checkbox"> Vis karakteren som tal, fx 4 af 6</label>
 <label><input data-s="plads" type="checkbox"> Vis placering, og sæt de bedste først</label></div>
-<label id="fmaerkat">Tekst ved fremhævede<input data-s="maerkat" maxlength="30" placeholder="Fx: Bedst i test"></label>
+<label id="fmaerkat">Tekst ved den fremhævede<input data-s="maerkat" maxlength="30" placeholder="Fx: Bedst i test"></label>
 <label id="fbredde">Bredde<select data-s="bredde"><option value="smal">Smal, som en faktaboks</option><option value="bred">Bred, som hele spalten</option></select></label>
 <label id="fraekke">Antal pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label>Farve<select data-s="color"><option value="#f58b1b">Orange</option><option value="#0064af">Blå</option><option value="#007365">Grøn</option><option value="#7745b4">Lilla</option></select></label>
@@ -65,7 +65,7 @@ Sød og lidt tynd."></textarea><footer><button id="indluk">Luk</button><button i
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
+const VERSION='1.3',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -214,7 +214,10 @@ $('ny').disabled=s.punkter.length>=MAXP}
 const felt=(i,sel)=>document.querySelector('#punkter>li[data-n="'+i+'"] '+sel);
 $('hoved').onclick=()=>{hovedÅben=!hovedÅben;åben=-1;liste()};
 $('hovedvalg').onclick=e=>{let k=e.target.closest('button')?.dataset.ikon;if(!k)return;s.ikon=k;hovedÅben=false;færdig();$('hoved').focus()};
-$('punkter').addEventListener('input',e=>{let k=e.target.dataset.p;if(!k)return;s.punkter[e.target.closest('li').dataset.n][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;show();commitSnart()});
+$('punkter').addEventListener('input',e=>{let k=e.target.dataset.p;if(!k)return;
+/* Kun én kan være fremhævet */
+if(k==='stor'){for(let q of s.punkter)q.stor=false;document.querySelectorAll('[data-p=stor]').forEach(x=>{if(x!==e.target)x.checked=false})}
+s.punkter[e.target.closest('li').dataset.n][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;show();commitSnart()});
 $('punkter').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let i=+b.closest('li').dataset.n,a=b.dataset.a,P=s.punkter,q=P[i];
 if(b.dataset.ikon!==undefined){q.i=b.dataset.ikon;åben=-1;færdig();return felt(i,'.sym').focus()}
 if(b.dataset.kar){let k=b.dataset.kar;q.k=k==='halv'?(q.k%1?Math.floor(q.k):q.k+.5):+k===q.k?null:+k;færdig();return felt(i,'[data-kar="'+k+'"]').focus()}
@@ -319,7 +322,7 @@ function tjek(d){if(!d||d.v!==1||!Array.isArray(d.punkter))return null;let r=ini
 for(let[k,n]of[['title',90],['legend',200],['maerkat',30],['kilde',90],['kredit',40]])r[k]=t(d[k],n);for(let k of['halve','tal','plads'])r[k]=d[k]===true;
 document.querySelectorAll('select[data-s]').forEach(e=>{let k=e.dataset.s;if([...e.options].some(o=>o.value===d[k]))r[k]=d[k]});if(d.retning==='vandret')r.retning='vandret';if([5,6,10].includes(d.skala))r.skala=d.skala;if(ik(d.ikon))r.ikon=d.ikon;
 let kar=k=>typeof k==='number'&&k>=0&&k<=r.skala&&(k%1===0||r.halve&&k%1===.5)?k:null;
-r.punkter=d.punkter.slice(0,MAXP).filter(q=>q&&typeof q==='object').map(q=>({n:t(q.n,80),k:kar(q.k),u:t(q.u,90),t:t(q.t,600),i:ik(q.i)?q.i:'',stor:q.stor===true}));if(!r.punkter.length)r.punkter=[nyt()];return r}
+r.punkter=d.punkter.slice(0,MAXP).filter(q=>q&&typeof q==='object').map(q=>({n:t(q.n,80),k:kar(q.k),u:t(q.u,90),t:t(q.t,600),i:ik(q.i)?q.i:'',stor:q.stor===true}));let en=r.punkter.findIndex(q=>q.stor);r.punkter.forEach((q,i)=>q.stor=i===en);if(!r.punkter.length)r.punkter=[nyt()];return r}
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch{}
 let r=d?.format==='anmeldelse-projekt'?tjek(d.data):null;if(!r)return besked('Filen kan ikke læses. Vælg en projektfil, der er gemt med "Gem projekt" i Anmelder-værksted.');commit();s=r;åben=-1;besked();sync();commit()};

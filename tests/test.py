@@ -35,6 +35,10 @@ with sync_playwright() as p:
         assert abs(d[0]-d[1])<=2 and d[2]==(1 if w<600 else 0),(w,d)
         if w in(375,900): h.screenshot(path=O+f'embed{w}.png')
     h.close()
+    # kun én kan være fremhævet, også i en åbnet fil
+    S='s.punkter.map(q=>q.stor)'; g.check('#punkter>li[data-n="2"] [data-p=stor]'); assert g.evaluate(S)==[False,False,True,False] and g.locator('[data-p=stor]:checked').count()==1 and g.evaluate("tegnAlt().t.split('Bedst i test<').length")==2
+    g.uncheck('#punkter>li[data-n="2"] [data-p=stor]'); assert not any(g.evaluate(S)); g.check('#punkter>li[data-n="0"] [data-p=stor]')
+    assert g.evaluate("tjek({v:1,punkter:[{},{stor:true},{stor:true}]}).punkter.map(q=>q.stor)")==[False,True,False]
     # placering med delt plads og sortering
     g.evaluate("()=>{[3,5,null,5].forEach((k,i)=>s.punkter[i].k=k);færdig()}"); assert g.evaluate('s.punkter.map(placering)')==[3,1,None,1]
     N="[...document.querySelectorAll('#paper [data-i]')].map(e=>+e.dataset.i)"; assert g.evaluate(N)==[1,3,0,2] and K()==[3,5,None,5] and g.locator('[data-a=op]').count()==0
