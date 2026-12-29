@@ -12,7 +12,7 @@ Hele appen er én fil, `index.html`, som åbnes i en browser og virker offline. 
 1. Vælg skala: 0-5, 0-6 eller 0-10.
 2. Vælg symbol.
 3. Skriv, hvad I anmelder, og giv karakter med knapperne eller ved at klikke på symbolerne i grafikken.
-4. Tilføj flere, hvis I vil sammenligne, og vælg Lodret eller Side om side.
+4. Tilføj flere, hvis I vil sammenligne, og vælg "Over hinanden" eller "Side om side" under Opstilling.
 5. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
 
 Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny anmeldelse" rydder det. Der kan være op til 30 i samme grafik. Tomme felter kommer ikke med.
@@ -44,7 +44,7 @@ Kolonner fra et regneark virker også: navn, karakter og omtale.
 ## Embed-koder
 | Type | Brug |
 |---|---|
-| Kun den viste grafik, iframe | Standard. Uden scripts. Er pladsen under 600 pixel, vises den smalle, lodrette udgave |
+| Kun den viste grafik, iframe | Standard. Uden scripts. Er pladsen under 600 pixel, vises den smalle udgave, hvor de står over hinanden |
 | Tilpasser sig skærmen | Samme, men som ren HTML og SVG uden iframe. Fjerner CMS'et `<style>`, vises den brede udgave altid |
 | Ren SVG | Kræver, at CMS'et tillader SVG |
 | Iframe uden mobiludgave | Reserve, hvis standardkoden ikke vises rigtigt |

@@ -37,7 +37,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <label>Forklaring<input data-s="legend" maxlength="200" placeholder="Valgfri linje under overskriften"></label>
 <div class="lab" role="group" aria-label="Skala">Skala<div class="to" style="grid-template-columns:1fr 1fr 1fr"><button data-skala="5">0-5</button><button data-skala="6">0-6</button><button data-skala="10">0-10</button></div></div>
 <div class="lab">Symbol<button id="hoved" aria-expanded="false"></button><div id="hovedvalg" class="vaelg" role="group" aria-label="Symboler" hidden></div></div>
-<div class="lab" role="group" aria-label="Retning">Retning<div class="to"><button data-r="lodret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3H15M1 8H15M1 13H15"/></svg>Lodret</button><button data-r="vandret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 1V15M8 1V15M13 1V15"/></svg>Side om side</button></div></div>
+<div class="lab" role="group" aria-label="Opstilling">Opstilling<div class="to"><button data-r="lodret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3H15M1 8H15M1 13H15"/></svg>Over hinanden</button><button data-r="vandret"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 1V15M8 1V15M13 1V15"/></svg>Side om side</button></div></div>
 <b>Det, I anmelder</b><ol id="punkter"></ol>
 <div class="knap"><button id="ny">+ Tilføj endnu en</button><button id="ind">Indsæt fra tekst</button><button id="sorter">Bedste øverst</button></div>
 <hr>
@@ -65,7 +65,7 @@ Sød og lidt tynd."></textarea><footer><button id="indluk">Luk</button><button i
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.0',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
+const VERSION='1.1',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -264,7 +264,7 @@ const side=(g,m='')=>'<!doctype html><html lang="da"><meta charset="utf-8"><meta
    clamp() er 0 på brede sider og lægger forskellen op til den smalle udgaves højde til på smalle. Kræver hverken <style> eller scripts hos værten */
 const iframe=(flex=true)=>{let P=fo=>{let g=tegnAlt(fo);return g.h/g.w*100},fo=form(),b=P(fo),sm=P('smal'),d=(sm-b).toFixed(2),skift=flex&&fo!=='smal',ti=esc(s.title||'Anmeldelse');
 return'<div style="width:100%'+(fo==='smal'?';max-width:448px':'')+'"><div style="position:relative;width:100%;height:0;padding-top:'+(skift?'calc('+b.toFixed(2)+'% + clamp('+(d<0?d+'%,(100% - 599px)*9999,0px':'0px,(599px - 100%)*9999,'+d+'%')+'))':b.toFixed(2)+'%')+'"><iframe title="'+ti+'" sandbox="" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" srcdoc="'+esc(side(skift?skærm():tegnAlt().t))+'"></iframe></div></div>'};
-function prepare(){let i=+$('format').value,smal=form()==='smal',skifter=smal?'':s.retning==='vandret'?' På telefoner skifter den selv til lodret, så teksten kan læses.':' På telefoner skifter den selv til den smalle udgave.';
+function prepare(){let i=+$('format').value,smal=form()==='smal',skifter=smal?'':s.retning==='vandret'?' På telefoner stiller den dem selv over hinanden, så teksten kan læses.':' På telefoner skifter den selv til den smalle udgave.';
 $('code').value=[()=>iframe(),skærm,()=>tegnAlt().t,()=>iframe(false)][i]();
 $('info').textContent=['Uden scripts. Kræver tilladelse til iframe og srcdoc.'+skifter,'Uden script. Indsæt i et HTML-felt, der tillader SVG.'+skifter,'Uden script og <style>. Kræver, at CMS\'et tillader SVG.'+(smal?'':' Skaleres ned på telefoner, så teksten bliver lille.'),'Reserve, hvis standardkoden ikke vises rigtigt.'+(smal?'':' Skaleres ned på telefoner, så teksten bliver lille.')][i]+' · '+Math.ceil(new Blob([$('code').value]).size/1024)+' kB';
 $('copy').textContent='Kopiér kode';$('code').select()}
