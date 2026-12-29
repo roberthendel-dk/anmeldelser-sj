@@ -36,7 +36,11 @@ with sync_playwright() as p:
         if w in(375,900): h.screenshot(path=O+f'embed{w}.png')
     h.close()
     # placering med delt plads og sortering
-    g.evaluate("()=>{[3,5,null,5].forEach((k,i)=>s.punkter[i].k=k);færdig()}"); assert g.evaluate('s.punkter.map(placering)')==[3,1,None,1]; g.click('#sorter'); assert K()==[5,5,3,None]
+    g.evaluate("()=>{[3,5,null,5].forEach((k,i)=>s.punkter[i].k=k);færdig()}"); assert g.evaluate('s.punkter.map(placering)')==[3,1,None,1]
+    N="[...document.querySelectorAll('#paper [data-i]')].map(e=>+e.dataset.i)"; assert g.evaluate(N)==[1,3,0,2] and K()==[3,5,None,5] and g.locator('[data-a=op]').count()==0
+    g.click('#paper [data-i="0"] [data-k="6"]'); assert K()[0]==6 and g.evaluate(N)==[0,1,3,2]; g.click('#undo')
+    g.uncheck('[data-s=plads]'); assert g.evaluate(N)==[0,1,2,3] and g.locator('[data-a=op]').count()==4; g.check('[data-s=plads]')
+    A=g.evaluate('alt()'); assert A.index('Købmandens')<A.index('Bagerens'); g.click('#sorter'); assert K()==[5,5,3,None]
     assert 'Ikke bedømt' in g.evaluate('tegnAlt().t')
     # indsæt fra tekst
     L=g.evaluate("t=>læs(t)","Bagerens gløgg: 5: Rund.\nKiosk: 2\nSød og tynd.\n\nHotel: 5 minutter fra stationen\nA – 4 af 6\nB: 4 af 5\nC: 8\nD: 2,5\nPris\tKarakter\nE\t3\tGod")

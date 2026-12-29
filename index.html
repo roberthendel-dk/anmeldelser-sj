@@ -43,7 +43,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <hr>
 <div class="fl"><label><input data-s="halve" type="checkbox"> Halve karakterer</label>
 <label><input data-s="tal" type="checkbox"> Vis karakteren som tal, fx 4 af 6</label>
-<label><input data-s="plads" type="checkbox"> Vis placering (1, 2, 3)</label></div>
+<label><input data-s="plads" type="checkbox"> Vis placering, og sæt de bedste først</label></div>
 <label id="fmaerkat">Tekst ved fremhævede<input data-s="maerkat" maxlength="30" placeholder="Fx: Bedst i test"></label>
 <label id="fbredde">Bredde<select data-s="bredde"><option value="smal">Smal, som en faktaboks</option><option value="bred">Bred, som hele spalten</option></select></label>
 <label id="fraekke">Antal pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -65,7 +65,7 @@ Sød og lidt tynd."></textarea><footer><button id="indluk">Luk</button><button i
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.1',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
+const VERSION='1.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=30;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -144,6 +144,8 @@ const fyldt=()=>s.punkter.filter(q=>q.n.trim()||q.u.trim()||q.t.trim()||q.k!==nu
 const tal=k=>String(k).replace('.',','),af=k=>tal(k)+' af '+s.skala;
 /* Placering efter karakter. Lige karakterer deler plads: 1, 2, 2, 4 */
 const placering=q=>q.k===null?null:1+fyldt().filter(o=>o.k!==null&&o.k>q.k).length;
+/* Med placering står de bedste først i grafikken. Listen i panelet beholder sin rækkefølge, så intet flytter sig, mens man giver karakterer */
+const ordnet=l=>s.plads?[...l].sort((a,b)=>(b.k??-1)-(a.k??-1)):l;
 
 /* ---------- Tekst ---------- */
 const ctx=document.createElement('canvas').getContext('2d');
@@ -165,7 +167,7 @@ function symboler(q,x,y,z,edit){let k=q.i||s.ikon,ud='',n=q.k||0;for(let i=0;i<s
 if(n===i+.5){let z2=+(z/2).toFixed(2),Z=+z.toFixed(2);g+='<svg x="'+X.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+z2+'" height="'+Z+'" style="width:'+z2+'px;height:'+Z+'px;overflow:hidden">'+ikon(k,0,0,z,s.color,s.bg)+'</svg>'}
 ud+=edit?'<g class="k" data-k="'+(i+1)+'"><rect x="'+X.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(z*LUFT).toFixed(2)+'" height="'+z.toFixed(2)+'" fill="'+s.bg+'"/>'+g+'</g>':g}return ud}
 function tegnAlt(fo=form(),edit=false){
-let{w,z,lh,tz,kz}=FORM[fo],m=41,B=w-2*m,ud='',y=0,c=s.color,pk=(edit?s.punkter:fyldt()).map(q=>({...q,nr:s.punkter.indexOf(q),pl:s.plads?placering(q):null,navn:q.n.trim()||(edit?'Hvad anmelder I?':''),f:q.n.trim()?SORT:'#8f8a85'}));
+let{w,z,lh,tz,kz}=FORM[fo],m=41,B=w-2*m,ud='',y=0,c=s.color,pk=ordnet(edit?s.punkter:fyldt()).map(q=>({...q,nr:s.punkter.indexOf(q),pl:s.plads?placering(q):null,navn:q.n.trim()||(edit?'Hvad anmelder I?':''),f:q.n.trim()?SORT:'#8f8a85'}));
 y=m-tz*.55;if(s.title.trim())for(let l of linjer(s.title,B,tz,700)){y+=tz*1.22;ud+=txt(m,y,l,tz,700,SORT)}
 if(s.legend.trim()){y+=4;for(let l of linjer(s.legend,B,z-1)){y+=lh*.95;ud+=txt(m,y,l,z-1,400,'#363330')}}
 let hoved=s.title.trim()||s.legend.trim(),v=fo==='vandret',ene=pk.length===1&&!v,ring=pk.some(q=>q.pl),ind=!v&&ring?46:0,karT=q=>q.k===null?edit?'Giv karakter':'Ikke bedømt':s.tal?af(q.k):'';
@@ -192,7 +194,7 @@ let ki=s.kilde.trim(),kr=s.kredit.trim();if(ki||kr){y+=kz*2.9;if(ki&&kr&&width(k
 else{if(ki)ud+=txt(m,y,ki,kz,400,GRÅ);if(kr)ud+=txt(w-m,y,kr,kz,400,GRÅ,' text-anchor="end"')}y+=24}else y+=30;
 let hø=Math.ceil(y),max=fo==='smal'?'max-width:448px;':'';
 return{w,h:hø,t:'<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 '+w+' '+hø+'" style="display:block;width:100%;'+max+'height:auto" font-family="'+FONT+'" role="img" aria-label="'+esc(alt())+'"><rect width="100%" height="100%" fill="'+s.bg+'"/>'+ud+'</svg>'}}
-const alt=()=>[s.title,s.legend,...fyldt().map(q=>[(q.stor&&s.maerkat.trim()?s.maerkat.trim()+': ':'')+(s.plads&&q.k!==null?'Nummer '+placering(q)+': ':'')+(q.n.trim()?q.n.trim()+', ':'')+(q.k===null?'ikke bedømt':af(q.k)),q.u,q.t].map(t=>t.trim().replace(/\.$/,'')).filter(Boolean).join('. ')),s.kilde,s.kredit].map(t=>t.replace(/\s+/g,' ').trim().replace(/\.$/,'')).filter(Boolean).join('. ');
+const alt=()=>[s.title,s.legend,...ordnet(fyldt()).map(q=>[(q.stor&&s.maerkat.trim()?s.maerkat.trim()+': ':'')+(s.plads&&q.k!==null?'Nummer '+placering(q)+': ':'')+(q.n.trim()?q.n.trim()+', ':'')+(q.k===null?'ikke bedømt':af(q.k)),q.u,q.t].map(t=>t.trim().replace(/\.$/,'')).filter(Boolean).join('. ')),s.kilde,s.kredit].map(t=>t.replace(/\s+/g,' ').trim().replace(/\.$/,'')).filter(Boolean).join('. ');
 /* Bred og smal udgave i samme kode. Den smalle vises, når pladsen er under 600 pixel. Fjerner CMS'et <style>, vises den brede altid */
 function skærm(){let fo=form(),g=tegnAlt(fo).t;if(fo==='smal')return g;
 let l=tegnAlt('smal').t.replace('max-width:448px;','').replace('display:block','display:none');
@@ -207,7 +209,7 @@ function karakterer(q,i){let hel=q.k===null?null:Math.floor(q.k),kol=s.skala===1
 function liste(){$('hoved').innerHTML=lille(s.ikon)+'<span>'+IKON[s.ikon][0]+'</span>';$('hoved').setAttribute('aria-expanded',hovedÅben);$('hovedvalg').hidden=!hovedÅben;$('hovedvalg').innerHTML=hovedÅben?vælger(s.ikon):'';
 $('punkter').innerHTML=s.punkter.map((q,i)=>{let k=q.i||s.ikon;return'<li data-n="'+i+'"><div class="top"><button class="sym" data-a="sym" aria-expanded="'+(åben===i)+'" aria-label="Symbol: '+IKON[k][0]+'" title="Vælg et andet symbol til denne">'+lille(k)+'</button><input data-p="n" maxlength="80" aria-label="Navn på nummer '+(i+1)+'" placeholder="Navn, fx Bagerens gløgg" value="'+esc(q.n)+'"></div>'
 +(åben===i?'<div class="vaelg" role="group" aria-label="Symboler">'+vælger(q.i,true)+'</div>':'')+karakterer(q,i)
-+'<input class="u" data-p="u" maxlength="90" aria-label="Pris eller sted for nummer '+(i+1)+'" placeholder="Pris, sted eller andet (valgfrit)" value="'+esc(q.u)+'"><textarea data-p="t" maxlength="600" rows="2" aria-label="Omtale af nummer '+(i+1)+'" placeholder="Kort omtale (valgfrit)">'+esc(q.t)+'</textarea><div class="bund"><button data-a="op" aria-label="Flyt nummer '+(i+1)+' op"'+(i?'':' disabled')+'>↑</button><button data-a="ned" aria-label="Flyt nummer '+(i+1)+' ned"'+(i<s.punkter.length-1?'':' disabled')+'>↓</button><label><input type="checkbox" data-p="stor"'+(q.stor?' checked':'')+'> Fremhæv</label><button data-a="fjern" aria-label="Fjern nummer '+(i+1)+'">Fjern</button></div></li>'}).join('');
++'<input class="u" data-p="u" maxlength="90" aria-label="Pris eller sted for nummer '+(i+1)+'" placeholder="Pris, sted eller andet (valgfrit)" value="'+esc(q.u)+'"><textarea data-p="t" maxlength="600" rows="2" aria-label="Omtale af nummer '+(i+1)+'" placeholder="Kort omtale (valgfrit)">'+esc(q.t)+'</textarea><div class="bund">'+(s.plads?'':'<button data-a="op" aria-label="Flyt nummer '+(i+1)+' op"'+(i?'':' disabled')+'>↑</button><button data-a="ned" aria-label="Flyt nummer '+(i+1)+' ned"'+(i<s.punkter.length-1?'':' disabled')+'>↓</button>')+'<label><input type="checkbox" data-p="stor"'+(q.stor?' checked':'')+'> Fremhæv</label><button data-a="fjern" aria-label="Fjern nummer '+(i+1)+'">Fjern</button></div></li>'}).join('');
 $('ny').disabled=s.punkter.length>=MAXP}
 const felt=(i,sel)=>document.querySelector('#punkter>li[data-n="'+i+'"] '+sel);
 $('hoved').onclick=()=>{hovedÅben=!hovedÅben;åben=-1;liste()};
@@ -252,7 +254,7 @@ function hop(n){commit();if(!hist[pos+n])return;pos+=n;s=JSON.parse(hist[pos]);�
 $('undo').onclick=()=>hop(-1);$('redo').onclick=()=>hop(1);addEventListener('pagehide',commit);
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey)return;let k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();hop(k==='y'||e.shiftKey?1:-1)}});
 document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k)return;if(k==='halve')commit();s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
-if(k==='halve'){let n=passer();besked(n?(n===1?'Én halv karakter':n+' halve karakterer')+' er fjernet. Giv '+(n===1?'den':'dem')+' igen, eller brug Fortryd.':'');liste()}show();commitSnart()});
+if(k==='halve'){let n=passer();besked(n?(n===1?'Én halv karakter':n+' halve karakterer')+' er fjernet. Giv '+(n===1?'den':'dem')+' igen, eller brug Fortryd.':'');liste()}if(k==='plads')liste();show();commitSnart()});
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{s.retning=b.dataset.r;show();commit()});
 $('reset').onclick=()=>{commit();s=init();åben=-1;besked('Ny anmeldelse. Brug Fortryd, hvis du vil have den forrige tilbage.');sync();commit()};
 $('eks').onclick=()=>{commit();s={...s,...EKS,punkter:EKS.punkter.map(([n,k,u,t,stor=false])=>({...nyt(),n,k:Math.round(k*s.skala),u,t,stor}))};åben=-1;besked('Eksemplet er opdigtet. Brug Fortryd, hvis du vil have din egen anmeldelse tilbage.');sync();commit()};

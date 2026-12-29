@@ -27,8 +27,8 @@ Det seneste arbejde bliver gemt i browseren på den computer, du bruger. "Ny anm
 Der er 56 symboler i seks grupper: til alt, mad, drikke, jul, kultur og fritid samt steder, ting og service. Det valgte symbol gælder hele grafikken. Klik på symbolet ud for et navn for at give netop den et andet. Så kan man fx bedømme mad, betjening og pris hver for sig i samme anmeldelse.
 
 ## Sammenligning
-- **Bedste øverst** sorterer efter karakter.
-- **Vis placering** sætter 1, 2, 3 på. Lige karakterer deler placering: 1, 2, 2, 4.
+- **Bedste øverst** sorterer listen i panelet efter karakter én gang.
+- **Vis placering** sætter 1, 2, 3 på og stiller dem i den rækkefølge i grafikken, også når du ændrer en karakter. Lige karakterer deler placering: 1, 2, 2, 4. Dem uden karakter står sidst. Listen i panelet flytter sig ikke, og slår du placering fra, får grafikken sin egen rækkefølge igen.
 - **Fremhæv** giver større symboler og et mærkat, fx "Bedst i test". Teksten kan ændres. Side om side er symbolerne lige store.
 - **Side om side** har op til fire på en række, medmindre du selv vælger antallet.
 
